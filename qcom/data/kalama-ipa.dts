@@ -1,8 +1,3 @@
-// SPDX-License-Identifier: BSD-3-Clause
-/*
- * Copyright (c) 2023-2024 Qualcomm Innovation Center, Inc. All rights reserved.
- */
-
 /dts-v1/;
 /plugin/;
 
@@ -11,6 +6,7 @@
 #include <dt-bindings/interconnect/qcom,kalama.h>
 #include <dt-bindings/clock/qcom,gcc-kalama.h>
 #include <dt-bindings/clock/qcom,rpmh.h>
+
 #include "kalama-ipa.dtsi"
 
 / {

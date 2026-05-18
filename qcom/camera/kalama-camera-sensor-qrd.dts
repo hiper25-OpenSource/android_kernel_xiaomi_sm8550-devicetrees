@@ -1,8 +1,3 @@
-// SPDX-License-Identifier: BSD-3-Clause
-/*
- * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
- */
-
 /dts-v1/;
 /plugin/;
 
@@ -13,6 +8,7 @@
 #include <dt-bindings/regulator/qcom,rpmh-regulator-levels.h>
 
 #include "kalama-camera-sensor-qrd.dtsi"
+
 / {
 	model = "Qualcomm Technologies, Inc. Kalama QRD";
 	compatible = "qcom,kalama-qrd", "qcom,kalama", "qcom,qrd";
