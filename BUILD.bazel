@@ -1,32 +1,23 @@
-load("//build/kernel/kleaf:kernel.bzl", "kernel_dtstree")
-load("//vendor/qcom/sm8850-modules/kleaf:repo_paths.bzl", "modules_label")
+load("@rules_devicetree//devicetree:devicetree_library.bzl", "devicetree_library")
+load(":qcom/define_targets.bzl", "define_all_targets")
 
-exports_files(glob(["qcom/*.config"]))
-
-kernel_dtstree(
-    name = "msm_dt",
-    srcs = glob(
-        [
-            "Makefile",
-            "qcom/Makefile",
-            "qcom/**/bindings/**",
-            "qcom/**/*.dtsi",
-            "qcom/**/*.dts",
-            "qcom/**/*.dtso",
-            "qcom/**/Makefile",
-            "bindings/**/*",
-        ],
-        exclude = [
-            "**/.*",
-            "**/.*/**",
-            "**/*.bazel",
-            "**/*.bzl",
-        ],
-    ) + [
-        "//common:kernel_aarch64_sources",
-        modules_label("qcom/opensource/audio-kernel:dt_binding_headers"),
-        modules_label("qcom/opensource/camera-kernel:dt_binding_headers"),
-        modules_label("qcom/opensource/synx-kernel:dt_binding_headers"),
+devicetree_library(
+    name = "all_kp_dtsi",
+    hdrs = glob([
+        "qcom/**/*.dtsi",
+        "oplus/**/*.dtsi",
+        "qcom/**/*.dtso",
+        "oplus/**/*.dtso",
+    ]),
+    includes = [
+        "qcom",
+        "oplus",
     ],
-    visibility = ["//visibility:public"],
+    deps = [
+        "//soc-repo:dt_includes",
+    ],
+)
+
+define_all_targets(
+    oplus_dtbo_srcs = glob(["oplus/**/*.dtso"]),
 )
