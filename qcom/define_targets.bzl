@@ -16,54 +16,62 @@ def to_src(dt_file):
         return dt_file[:-3] + "dts"
 
 def define_all_dtbs(target):
-    base_target = target.split("_")[0] if "_" in target else target
-    dtbs = get_dtb_list(base_target)
+    dtbs = get_dtb_list(target)
+    defined = []
 
     for dtb_name in dtbs:
+        src = "qcom/{}".format(to_src(dtb_name))
+        rule_name = "{}_{}".format(target, dtb_name.replace("/", "_"))
+        if not native.glob([src]) or native.existing_rule(rule_name):
+            continue
         dtb(
-            name = "{}_{}".format(base_target, dtb_name.replace("/", "_")),
-            srcs = ["qcom/{}".format(to_src(dtb_name))],
+            name = rule_name,
+            srcs = [src],
             generate_symbols = True,
             deps = ["all_kp_dtsi"],
         )
-    return dtbs
+        defined.append(dtb_name)
+    return defined
 
 def define_all_dtbos(target):
-    base_target = target.split("_")[0] if "_" in target else target
-    dtbos = get_dtbo_list(base_target)
+    dtbos = get_dtbo_list(target)
+    defined = []
 
     for dtbo_name in dtbos:
+        src = "qcom/{}".format(to_src(dtbo_name))
+        rule_name = "{}_{}".format(target, dtbo_name.replace("/", "_"))
+        if not native.glob([src]) or native.existing_rule(rule_name):
+            continue
         dtbo(
-            name = "{}_{}".format(base_target, dtbo_name.replace("/", "_")),
-            srcs = ["qcom/{}".format(to_src(dtbo_name))],
+            name = rule_name,
+            srcs = [src],
             dtcopts = ["-@"],
             deps = ["all_kp_dtsi"],
         )
-    return dtbos
+        defined.append(dtbo_name)
+    return defined
 
 def define_target(target, dtbos, dtbs):
     target_dtbo_list = ["{}_{}".format(target, name.replace("/", "_")) for name in dtbos]
 
     target_dtb_list = ["{}_{}".format(target, name.replace("/", "_")) for name in dtbs]
 
-    base_target = target.split("_")[0] if "_" in target else target
-
     target_dt_bins = target_dtbo_list + target_dtb_list
 
     native.filegroup(
-        name = "{}_dtb_bins".format(base_target),
+        name = "{}_dtb_bins".format(target),
         srcs = target_dtb_list,
         visibility = ["//visibility:public"],
     )
 
     native.filegroup(
-        name = "{}_dtbos".format(base_target),
+        name = "{}_dtbos".format(target),
         srcs = target_dtbo_list,
         visibility = ["//visibility:public"],
     )
 
     pkg_files(
-        name = "{}_dt_files".format(base_target),
+        name = "{}_dt_files".format(target),
         srcs = target_dt_bins,
         visibility = ["//visibility:private"],
         renames = {
@@ -73,7 +81,7 @@ def define_target(target, dtbos, dtbs):
     )
 
     pkg_install(
-        name = "{}_dtbos_dist".format(base_target),
+        name = "{}_dtbos_dist".format(target),
         srcs = ["{}_dt_files".format(target)],
         destdir = "out/target/product/{}/dlkm/lib/modules".format(target),
     )
