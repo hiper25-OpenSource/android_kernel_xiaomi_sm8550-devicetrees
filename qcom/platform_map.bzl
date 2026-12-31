@@ -1255,7 +1255,8 @@ _platform_map = {
 }
 
 def _get_dtb_lists(target, dt_overlay_supported):
-    if not target in _platform_map:
+    pmap = _platform_map | _platform_map_compat
+    if not target in pmap:
         fail("{} not in device tree platform map!".format(target))
 
     ret = {
@@ -1264,16 +1265,16 @@ def _get_dtb_lists(target, dt_overlay_supported):
         "custom_dtbo_img_list": [],
     }
 
-    for dtb_node in [target] + _platform_map[target].get("binary_compatible_with", []):
-        ret["dtb_list"].extend(_platform_map[dtb_node].get("dtb_list", []))
+    for dtb_node in [target] + pmap[target].get("binary_compatible_with", []):
+        ret["dtb_list"].extend(pmap[dtb_node].get("dtb_list", []))
         if dt_overlay_supported:
-            ret["dtbo_list"].extend(_platform_map[dtb_node].get("dtbo_list", []))
-            ret["custom_dtbo_img_list"].extend(_platform_map[dtb_node].get("custom_dtbo_img_list", []))
+            ret["dtbo_list"].extend(pmap[dtb_node].get("dtbo_list", []))
+            ret["custom_dtbo_img_list"].extend(pmap[dtb_node].get("custom_dtbo_img_list", []))
         else:
             # Translate the dtbo list into dtbs we can append to main dtb_list
-            for dtb in _platform_map[dtb_node].get("dtb_list", []):
+            for dtb in pmap[dtb_node].get("dtb_list", []):
                 dtb_base = dtb["name"].replace(".dtb", "")
-                for dtbo in _platform_map[dtb_node].get("dtbo_list", []):
+                for dtbo in pmap[dtb_node].get("dtbo_list", []):
                     if not dtbo.get("apq", True) and dtb.get("apq", False):
                         continue
 
@@ -1290,3 +1291,31 @@ def get_dtbo_list(target, dt_overlay_supported = True):
 
 def get_custom_dtbo_img_list(target, dt_overlay_supported = True):
     return _get_dtb_lists(target, dt_overlay_supported).get("custom_dtbo_img_list", [])
+
+_platform_map_kalama = {
+    "kalama": {
+        "dtb_list": [
+            {"name": "kalama.dtb"},
+        ],
+        "dtbo_list": [
+            {"name": "ishtar-sm8550-overlay.dtbo"},
+        ],
+    },
+}
+
+_platform_map_compat = _platform_map_kalama | {
+    t: {"dtb_list": [], "dtbo_list": []}
+    for t in ["art", "art16k", "art-tuivm", "art-oemvm", "art-vms", "canoe-vms", "sun-vms", "parrot", "parrot-tuivm", "parrot-vms"]
+    if t not in _platform_map
+}
+
+def get_all_targets_list():
+    return list((_platform_map | _platform_map_compat).keys())
+
+def get_dtbo_ids(target, dt_overlay_supported = True):
+    pmap = _platform_map | _platform_map_compat
+    ids = []
+    for dtb_node in [target] + pmap[target].get("binary_compatible_with", []):
+        for dtbo in pmap[dtb_node].get("dtbo_list", []):
+            ids.append(dtbo.get("id", "0x00000000"))
+    return ids
