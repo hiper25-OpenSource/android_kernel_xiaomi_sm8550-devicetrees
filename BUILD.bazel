@@ -1,4 +1,5 @@
 load("@rules_devicetree//devicetree:devicetree_library.bzl", "devicetree_library")
+load("//vendor/xiaomi/sm8550-modules/kleaf:repo_paths.bzl", "soc_label")
 load(":qcom/define_targets.bzl", "define_all_targets")
 
 devicetree_library(
@@ -14,7 +15,7 @@ devicetree_library(
         "qcom",
     ],
     deps = [
-        "//soc-repo:dt_includes",
+        soc_label("dt_includes"),
     ],
 )
 
