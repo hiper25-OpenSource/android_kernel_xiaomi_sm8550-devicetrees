@@ -53,11 +53,13 @@ def define_target(target, dtbos, dtbs):
     native.filegroup(
         name = "{}_dtb_bins".format(base_target),
         srcs = target_dtb_list,
+        visibility = ["//visibility:public"],
     )
 
     native.filegroup(
         name = "{}_dtbos".format(base_target),
         srcs = target_dtbo_list,
+        visibility = ["//visibility:public"],
     )
 
     pkg_files(

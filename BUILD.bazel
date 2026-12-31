@@ -2,6 +2,8 @@ load("@rules_devicetree//devicetree:devicetree_library.bzl", "devicetree_library
 load("//vendor/xiaomi/sm8550-modules/kleaf:repo_paths.bzl", "soc_label")
 load(":qcom/define_targets.bzl", "define_all_targets")
 
+exports_files(glob(["qcom/*.config"]) + ["qcom/platform_map.bzl"])
+
 devicetree_library(
     name = "all_kp_dtsi",
     hdrs = glob(
