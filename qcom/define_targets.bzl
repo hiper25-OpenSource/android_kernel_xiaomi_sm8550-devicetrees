@@ -1,4 +1,3 @@
-load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@rules_devicetree//devicetree:dtb.bzl", "dtb")
 load("@rules_devicetree//devicetree:dtbo.bzl", "dtbo")
 load("@rules_pkg//pkg:install.bzl", "pkg_install")
@@ -16,16 +15,6 @@ def to_src(dt_file):
     elif dt_file[-3:] == "dtb":
         return dt_file[:-3] + "dts"
 
-def _oplus_dtbo_src_map(oplus_dtbo_srcs):
-    return {paths.basename(f): f for f in oplus_dtbo_srcs}
-
-def _dtbo_src(dtbo_name, oplus_dtbo_srcs):
-    src = to_src(dtbo_name)
-    oplus_src = oplus_dtbo_srcs.get(src)
-    if oplus_src:
-        return oplus_src
-    return "qcom/{}".format(src)
-
 def define_all_dtbs(target):
     base_target = target.split("_")[0] if "_" in target else target
     dtbs = get_dtb_list(base_target)
@@ -39,14 +28,14 @@ def define_all_dtbs(target):
         )
     return dtbs
 
-def define_all_dtbos(target, oplus_dtbo_srcs):
+def define_all_dtbos(target):
     base_target = target.split("_")[0] if "_" in target else target
     dtbos = get_dtbo_list(base_target)
 
     for dtbo_name in dtbos:
         dtbo(
             name = "{}_{}".format(base_target, dtbo_name.replace("/", "_")),
-            srcs = [_dtbo_src(dtbo_name, oplus_dtbo_srcs)],
+            srcs = ["qcom/{}".format(to_src(dtbo_name))],
             dtcopts = ["-@"],
             deps = ["all_kp_dtsi"],
         )
@@ -87,10 +76,9 @@ def define_target(target, dtbos, dtbs):
         destdir = "out/target/product/{}/dlkm/lib/modules".format(target),
     )
 
-def define_all_targets(oplus_dtbo_srcs = []):
-    oplus_dtbo_src_map = _oplus_dtbo_src_map(oplus_dtbo_srcs)
+def define_all_targets():
     target_list = get_all_targets_list()
     for t in target_list:
         dtbs = define_all_dtbs(t)
-        dtbos = define_all_dtbos(t, oplus_dtbo_src_map)
+        dtbos = define_all_dtbos(t)
         define_target(t, dtbos, dtbs)
